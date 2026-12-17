@@ -1428,40 +1428,9 @@ function readingProgress(book, index, viewport, jump, returnToPage, updateBookma
   backSheet.className = "scrub-sheet";
   backSheet.setAttribute("aria-hidden", "true");
   const backLabel = el("span", "", back);
-  back.hidden = true;
   const previewChapter = el("span", "", preview);
-  previewChapter.className = "preview-chapter";
   const previewPage = el("strong", "", preview);
   const slider = el("input", null, footer);
-  const origin = el("button", null, footer);
-  origin.type = "button";
-  origin.className = "rail-origin";
-  origin.hidden = true;
-  const originNumber = el("span", "", origin);
-  const placeOrigin = () => {
-    if (origin.hidden || !scrubOrigin) return;
-    const box = footer.getBoundingClientRect();
-    const track = slider.getBoundingClientRect();
-    const thumb = 28;
-    const max = parseFloat(slider.max) || 1;
-    const along = Math.min(1, Math.max(0, 1 - scrubOrigin.value / max));
-    origin.style.left = track.left - box.left + thumb / 2 + along * (track.width - thumb) + "px";
-    origin.style.top = track.top - box.top + track.height / 2 + "px";
-  };
-  addEventListener("resize", placeOrigin);
-  const current = el("span", "", footer);
-  current.className = "rail-current";
-  current.setAttribute("aria-hidden", "true");
-  const placeCurrent = () => {
-    const box = footer.getBoundingClientRect();
-    const track = slider.getBoundingClientRect();
-    if (!track.width) return;
-    const max = parseFloat(slider.max) || 1;
-    const along = Math.min(1, Math.max(0, 1 - slider.valueAsNumber / max));
-    current.style.left = track.left - box.left + 14 + along * (track.width - 28) + "px";
-    current.style.top = track.top - box.top + track.height / 2 + "px";
-  };
-  addEventListener("resize", placeCurrent);
   slider.type = "range";
   slider.min = "0";
   slider.step = "any";
@@ -1513,16 +1482,15 @@ function readingProgress(book, index, viewport, jump, returnToPage, updateBookma
   }
 
   function showOrigin() {
-    origin.hidden = !scrubOrigin;
+    back.hidden = !scrubOrigin;
     if (!scrubOrigin) return;
-    const number = bookPageNumber(activeLayout, scrubOrigin.index, scrubOrigin.page) ?? scrubOrigin.number;
-    originNumber.textContent = number ? String(number) : "";
-    origin.setAttribute("aria-label", number ? "חזרה לעמוד " + number : "חזרה למקום הקריאה");
-    requestAnimationFrame(placeOrigin);
+    backLabel.textContent = scrubOrigin.number ? "חזרה לעמוד " + scrubOrigin.number : "חזרה למקום הקריאה";
+    const snapshot = scrubOrigin.snapshot.cloneNode(true);
+    mountSheet(backSheet, snapshot, scrubOrigin.width, scrubOrigin.height);
+    snapshot.scrollLeft = scrubOrigin.offset;
   }
 
-  origin.onclick = event => {
-    event.stopPropagation();
+  back.onclick = () => {
     if (!scrubOrigin) return;
     const { index: chapterIndex, page } = scrubOrigin;
     scrubOrigin = undefined;
@@ -1632,16 +1600,11 @@ function readingProgress(book, index, viewport, jump, returnToPage, updateBookma
     const position = bookPage
       ? "עמוד " + bookPage + (total ? " מתוך " + total : " בספר")
       : activeLayout && failedLayout === activeLayout ? "מספר העמוד אינו זמין" : "מחשב מספור בספר…";
-    current.textContent = bookPage ? String(bookPage) : "";
-    requestAnimationFrame(placeCurrent);
-    label.replaceChildren();
-    el("span", bookPage ? "עמוד " + bookPage : position, label);
-    label.append(" · ");
-    el("span", chapter.name, label).className = "progress-chapter";
+    label.textContent = chapter.name + " · " + position;
     slider.setAttribute("aria-valuetext", chapterLabel + " · " + position);
     if (previewing) {
       previewChapter.textContent = chapterLabel;
-      previewPage.textContent = bookPage ? "עמוד " + bookPage + (total ? " מתוך " + total : "") : position;
+      previewPage.textContent = bookPage ? "עמוד " + bookPage : position;
       preview.hidden = false;
       showPreviewPage(target, fraction, pages);
     }
@@ -1650,7 +1613,10 @@ function readingProgress(book, index, viewport, jump, returnToPage, updateBookma
   function refreshPosition() {
     pageNumber.value = String(bookPageNumber(activeLayout, index, currentPage) ?? "…");
     updateBookmarkNumbers();
-    if (scrubOrigin && !origin.hidden) showOrigin();
+    if (scrubOrigin && !back.hidden) {
+      const number = bookPageNumber(activeLayout, scrubOrigin.index, scrubOrigin.page);
+      backLabel.textContent = number ? "חזרה לעמוד " + number : "חזרה למקום הקריאה";
+    }
     const { target, fraction } = destination();
     describe(target, fraction, target === index ? currentPages : activeLayout?.counts[target]);
   }
@@ -1710,11 +1676,6 @@ function readingProgress(book, index, viewport, jump, returnToPage, updateBookma
   function update(page, pages) {
     currentPage = page;
     currentPages = pages;
-    // Back at the page where the scroll began: the return mark has nothing left to do.
-    if (!previewing && scrubOrigin && scrubOrigin.index === index && scrubOrigin.page === page) {
-      scrubOrigin = undefined;
-      showOrigin();
-    }
     if (!previewing) {
       const fraction = pages > 1 ? page / (pages - 1) : index === book.chapters.length - 1 && index > 0 ? 1 : 0;
       slider.value = String(starts[index] + fraction * span(index));
@@ -1726,10 +1687,10 @@ function readingProgress(book, index, viewport, jump, returnToPage, updateBookma
   slider.addEventListener("pointerenter", preparePagination);
   slider.addEventListener("focus", preparePagination);
   slider.addEventListener("input", () => {
-    if (!previewing && !scrubOrigin) {
+    if (!previewing) {
       scrubOrigin = {
         index, page: currentPage, number: bookPageNumber(activeLayout, index, currentPage),
-        snapshot: viewport.cloneNode(true), offset: viewport.scrollLeft, value: slider.valueAsNumber,
+        snapshot: viewport.cloneNode(true), offset: viewport.scrollLeft,
         width: viewport.clientWidth, height: viewport.clientHeight,
       };
       showOrigin();
@@ -1763,7 +1724,7 @@ function readingProgress(book, index, viewport, jump, returnToPage, updateBookma
   }
   function outsideTap(event) {
     if (!held || !footer.isConnected) { holdPreview(false); return; }
-    if (preview.contains(event.target) || slider.contains(event.target) || origin.contains(event.target)) return;
+    if (preview.contains(event.target) || slider.contains(event.target) || back.contains(event.target)) return;
     event.preventDefault();
     event.stopPropagation();
     scrubOrigin = undefined;
@@ -1771,7 +1732,7 @@ function readingProgress(book, index, viewport, jump, returnToPage, updateBookma
     closePreview();
     update(currentPage, currentPages);
   }
-  preview.addEventListener("click", event => { event.stopPropagation(); goToPreview(); });
+  preview.addEventListener("click", goToPreview);
   preview.addEventListener("keydown", event => {
     if (event.key === "Enter" || event.key === " ") { event.preventDefault(); goToPreview(); }
   });
