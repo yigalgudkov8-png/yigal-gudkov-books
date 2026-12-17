@@ -1449,6 +1449,19 @@ function readingProgress(book, index, viewport, jump, returnToPage, updateBookma
     origin.style.top = track.top - box.top + track.height / 2 + "px";
   };
   addEventListener("resize", placeOrigin);
+  const current = el("span", "", footer);
+  current.className = "rail-current";
+  current.setAttribute("aria-hidden", "true");
+  const placeCurrent = () => {
+    const box = footer.getBoundingClientRect();
+    const track = slider.getBoundingClientRect();
+    if (!track.width) return;
+    const max = parseFloat(slider.max) || 1;
+    const along = Math.min(1, Math.max(0, 1 - slider.valueAsNumber / max));
+    current.style.left = track.left - box.left + 14 + along * (track.width - 28) + "px";
+    current.style.top = track.top - box.top + track.height / 2 + "px";
+  };
+  addEventListener("resize", placeCurrent);
   slider.type = "range";
   slider.min = "0";
   slider.step = "any";
@@ -1619,6 +1632,8 @@ function readingProgress(book, index, viewport, jump, returnToPage, updateBookma
     const position = bookPage
       ? "עמוד " + bookPage + (total ? " מתוך " + total : " בספר")
       : activeLayout && failedLayout === activeLayout ? "מספר העמוד אינו זמין" : "מחשב מספור בספר…";
+    current.textContent = bookPage ? String(bookPage) : "";
+    requestAnimationFrame(placeCurrent);
     label.replaceChildren();
     el("span", bookPage ? "עמוד " + bookPage : position, label);
     label.append(" · ");

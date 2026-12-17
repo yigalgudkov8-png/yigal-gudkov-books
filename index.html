@@ -1399,18 +1399,34 @@ html.eink .bookmark-corner::after {
 .reading.reader-mode-top .reading-progress .rail-origin { display: none; }
 .rail-origin > span {
   position: absolute;
-  bottom: calc(100% + 3px);
+  bottom: calc(100% + 17px);
   left: 50%;
   transform: translateX(-50%);
-  padding: 2px 8px;
+  padding: 1px 7px;
   border: 1px solid #d3cabb;
   border-radius: 5px;
   background: #fbf7ec;
   color: #382f24;
-  font: 600 20px/1.25 Alef, Arial, sans-serif;
+  font: 600 17px/1.2 Alef, Arial, sans-serif;
   white-space: nowrap;
 }
 .rail-origin > span:empty { display: none; }
+.reading-progress .rail-current {
+  position: absolute;
+  transform: translate(-50%, calc(-100% - 31px));
+  padding: 1px 7px;
+  border: 1px solid #d3cabb;
+  border-radius: 5px;
+  background: #fbf7ec;
+  color: #382f24;
+  font: 600 17px/1.2 Alef, Arial, sans-serif;
+  white-space: nowrap;
+  pointer-events: none;
+  z-index: 3;
+}
+.reading-progress .rail-current:empty,
+.reading:not(.reader-tools-visible) .reading-progress .rail-current,
+.reading.reader-mode-top .reading-progress .rail-current { display: none; }
 .progress-preview > .preview-chapter { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .progress-label .progress-chapter {
   display: inline-block;
@@ -1423,4 +1439,4 @@ html.eink .bookmark-corner::after {
 .reading-progress input:focus { outline: none; }
 .reading-progress input { filter: none; }
 .reading-progress::before { display: none; }
-</style><link rel="preload" as="image" href="/assets/reading-paper-cream.webp"></head><body><header><a href="#">ספרים מאת יגאל גודקוב</a><span>קריאה חופשית</span></header><main id="main"></main><footer>יגאל גודקוב · כל הזכויות שמורות למחבר</footer><script src="/quote-actions.js" defer></script><script src="/assets/reader.js?v=static-23" defer></script></body></html>
+</style><link rel="preload" as="image" href="/assets/reading-paper-cream.webp"></head><body><header><a href="#">ספרים מאת יגאל גודקוב</a><span>קריאה חופשית</span></header><main id="main"></main><footer>יגאל גודקוב · כל הזכויות שמורות למחבר</footer><script src="/quote-actions.js" defer></script><script src="/assets/reader.js?v=static-24" defer></script></body></html>
