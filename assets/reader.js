@@ -1661,6 +1661,7 @@ function readingProgress(book, index, viewport, jump, returnToPage, updateBookma
 
   function closePreview() {
     previewing = false;
+    holdPreview(false);
     preview.hidden = true;
     previewVersion++;
     previewKey = undefined;
@@ -1698,11 +1699,46 @@ function readingProgress(book, index, viewport, jump, returnToPage, updateBookma
     preparePagination();
     refreshPosition();
   });
-  slider.addEventListener("change", () => {
-    if (!previewing) return;
+  // After the finger lifts, the preview stays until it is touched (go there) or the page is touched (stay).
+  let held = false;
+  function holdPreview(on) {
+    held = on;
+    preview.classList.toggle("held", on);
+    if (on) {
+      preview.removeAttribute("aria-hidden");
+      preview.setAttribute("role", "button");
+      preview.tabIndex = 0;
+      document.addEventListener("click", outsideTap, true);
+    } else {
+      preview.setAttribute("aria-hidden", "true");
+      preview.removeAttribute("role");
+      preview.removeAttribute("tabindex");
+      document.removeEventListener("click", outsideTap, true);
+    }
+  }
+  function goToPreview() {
+    if (!held) return;
     const { target, fraction } = destination();
     closePreview();
     jump(target, target === index ? targetPage(fraction, currentPages) : fraction);
+  }
+  function outsideTap(event) {
+    if (!held || !footer.isConnected) { holdPreview(false); return; }
+    if (preview.contains(event.target) || slider.contains(event.target) || back.contains(event.target)) return;
+    event.preventDefault();
+    event.stopPropagation();
+    scrubOrigin = undefined;
+    showOrigin();
+    closePreview();
+    update(currentPage, currentPages);
+  }
+  preview.addEventListener("click", goToPreview);
+  preview.addEventListener("keydown", event => {
+    if (event.key === "Enter" || event.key === " ") { event.preventDefault(); goToPreview(); }
+  });
+  slider.addEventListener("change", () => {
+    if (!previewing) return;
+    holdPreview(true);
   });
   slider.addEventListener("pointercancel", () => {
     scrubOrigin = undefined;
