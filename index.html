@@ -1374,8 +1374,53 @@ html.eink .bookmark-corner::after {
   white-space: nowrap;
 }
 #font-options .eink-toggle[aria-pressed="true"] { background: #e8deca99; }
-/* Addition 6: page preview stays after release, sits higher, text behind dims */
-.progress-preview { inset-block-end: calc(100% + 8px + clamp(0px, 7svh, 60px)); }
+/* Addition 6: the rail's page window and the starting point on the rail */
+.progress-preview { inset-block-end: calc(100% + 7dvh); width: min(80vw, 520px); max-width: calc(100vw - 16px); }
+.progress-preview > .scrub-sheet { height: min(60dvh, 640px); }
 .progress-preview.held { pointer-events: auto; cursor: pointer; }
-.reading.reader-tools-visible:not(.reader-mode-top):has(.progress-preview:not([hidden])) .page-viewport { opacity: .25; }
-</style><link rel="preload" as="image" href="/assets/reading-paper-cream.webp"></head><body><header><a href="#">ספרים מאת יגאל גודקוב</a><span>קריאה חופשית</span></header><main id="main"></main><footer>יגאל גודקוב · כל הזכויות שמורות למחבר</footer><script src="/quote-actions.js" defer></script><script src="/assets/reader.js?v=static-22" defer></script></body></html>
+.reading.reader-tools-visible:not(.reader-mode-top):has(.progress-preview:not([hidden])) > .page-frame > .page-viewport,
+.reading.reader-tools-visible:not(.reader-mode-top):has(.progress-preview:not([hidden])) > .reader-running-title { opacity: .25; }
+.reading:has(.progress-preview:not([hidden])) .progress-label { visibility: hidden; }
+.reading-progress .scrub-return { display: none !important; }
+.reading-progress .rail-origin {
+  position: absolute;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  background: url("/page-turn-book.svg") center / contain no-repeat;
+  transform: translate(-50%, -50%);
+  z-index: 3;
+  cursor: pointer;
+  pointer-events: auto;
+}
+.reading-progress .rail-origin[hidden],
+.reading:not(.reader-tools-visible) .reading-progress .rail-origin,
+.reading.reader-mode-top .reading-progress .rail-origin { display: none; }
+.rail-origin > span {
+  position: absolute;
+  bottom: calc(100% + 3px);
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 2px 8px;
+  border: 1px solid #d3cabb;
+  border-radius: 5px;
+  background: #fbf7ec;
+  color: #382f24;
+  font: 600 20px/1.25 Alef, Arial, sans-serif;
+  white-space: nowrap;
+}
+.rail-origin > span:empty { display: none; }
+.progress-preview > .preview-chapter { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.progress-label .progress-chapter {
+  display: inline-block;
+  max-width: calc(100% - 6.5em);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  vertical-align: bottom;
+}
+.reading-progress input:focus { outline: none; }
+.reading-progress input { filter: none; }
+.reading-progress::before { display: none; }
+</style><link rel="preload" as="image" href="/assets/reading-paper-cream.webp"></head><body><header><a href="#">ספרים מאת יגאל גודקוב</a><span>קריאה חופשית</span></header><main id="main"></main><footer>יגאל גודקוב · כל הזכויות שמורות למחבר</footer><script src="/quote-actions.js" defer></script><script src="/assets/reader.js?v=static-23" defer></script></body></html>

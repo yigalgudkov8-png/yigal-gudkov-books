@@ -1428,9 +1428,27 @@ function readingProgress(book, index, viewport, jump, returnToPage, updateBookma
   backSheet.className = "scrub-sheet";
   backSheet.setAttribute("aria-hidden", "true");
   const backLabel = el("span", "", back);
+  back.hidden = true;
   const previewChapter = el("span", "", preview);
+  previewChapter.className = "preview-chapter";
   const previewPage = el("strong", "", preview);
   const slider = el("input", null, footer);
+  const origin = el("button", null, footer);
+  origin.type = "button";
+  origin.className = "rail-origin";
+  origin.hidden = true;
+  const originNumber = el("span", "", origin);
+  const placeOrigin = () => {
+    if (origin.hidden || !scrubOrigin) return;
+    const box = footer.getBoundingClientRect();
+    const track = slider.getBoundingClientRect();
+    const thumb = 28;
+    const max = parseFloat(slider.max) || 1;
+    const along = Math.min(1, Math.max(0, 1 - scrubOrigin.value / max));
+    origin.style.left = track.left - box.left + thumb / 2 + along * (track.width - thumb) + "px";
+    origin.style.top = track.top - box.top + track.height / 2 + "px";
+  };
+  addEventListener("resize", placeOrigin);
   slider.type = "range";
   slider.min = "0";
   slider.step = "any";
@@ -1482,15 +1500,16 @@ function readingProgress(book, index, viewport, jump, returnToPage, updateBookma
   }
 
   function showOrigin() {
-    back.hidden = !scrubOrigin;
+    origin.hidden = !scrubOrigin;
     if (!scrubOrigin) return;
-    backLabel.textContent = scrubOrigin.number ? "חזרה לעמוד " + scrubOrigin.number : "חזרה למקום הקריאה";
-    const snapshot = scrubOrigin.snapshot.cloneNode(true);
-    mountSheet(backSheet, snapshot, scrubOrigin.width, scrubOrigin.height);
-    snapshot.scrollLeft = scrubOrigin.offset;
+    const number = bookPageNumber(activeLayout, scrubOrigin.index, scrubOrigin.page) ?? scrubOrigin.number;
+    originNumber.textContent = number ? String(number) : "";
+    origin.setAttribute("aria-label", number ? "חזרה לעמוד " + number : "חזרה למקום הקריאה");
+    requestAnimationFrame(placeOrigin);
   }
 
-  back.onclick = () => {
+  origin.onclick = event => {
+    event.stopPropagation();
     if (!scrubOrigin) return;
     const { index: chapterIndex, page } = scrubOrigin;
     scrubOrigin = undefined;
@@ -1600,11 +1619,14 @@ function readingProgress(book, index, viewport, jump, returnToPage, updateBookma
     const position = bookPage
       ? "עמוד " + bookPage + (total ? " מתוך " + total : " בספר")
       : activeLayout && failedLayout === activeLayout ? "מספר העמוד אינו זמין" : "מחשב מספור בספר…";
-    label.textContent = chapter.name + " · " + position;
+    label.replaceChildren();
+    el("span", bookPage ? "עמוד " + bookPage : position, label);
+    label.append(" · ");
+    el("span", chapter.name, label).className = "progress-chapter";
     slider.setAttribute("aria-valuetext", chapterLabel + " · " + position);
     if (previewing) {
       previewChapter.textContent = chapterLabel;
-      previewPage.textContent = bookPage ? "עמוד " + bookPage : position;
+      previewPage.textContent = bookPage ? "עמוד " + bookPage + (total ? " מתוך " + total : "") : position;
       preview.hidden = false;
       showPreviewPage(target, fraction, pages);
     }
@@ -1613,10 +1635,7 @@ function readingProgress(book, index, viewport, jump, returnToPage, updateBookma
   function refreshPosition() {
     pageNumber.value = String(bookPageNumber(activeLayout, index, currentPage) ?? "…");
     updateBookmarkNumbers();
-    if (scrubOrigin && !back.hidden) {
-      const number = bookPageNumber(activeLayout, scrubOrigin.index, scrubOrigin.page);
-      backLabel.textContent = number ? "חזרה לעמוד " + number : "חזרה למקום הקריאה";
-    }
+    if (scrubOrigin && !origin.hidden) showOrigin();
     const { target, fraction } = destination();
     describe(target, fraction, target === index ? currentPages : activeLayout?.counts[target]);
   }
@@ -1690,7 +1709,7 @@ function readingProgress(book, index, viewport, jump, returnToPage, updateBookma
     if (!previewing) {
       scrubOrigin = {
         index, page: currentPage, number: bookPageNumber(activeLayout, index, currentPage),
-        snapshot: viewport.cloneNode(true), offset: viewport.scrollLeft,
+        snapshot: viewport.cloneNode(true), offset: viewport.scrollLeft, value: slider.valueAsNumber,
         width: viewport.clientWidth, height: viewport.clientHeight,
       };
       showOrigin();
@@ -1724,7 +1743,7 @@ function readingProgress(book, index, viewport, jump, returnToPage, updateBookma
   }
   function outsideTap(event) {
     if (!held || !footer.isConnected) { holdPreview(false); return; }
-    if (preview.contains(event.target) || slider.contains(event.target) || back.contains(event.target)) return;
+    if (preview.contains(event.target) || slider.contains(event.target) || origin.contains(event.target)) return;
     event.preventDefault();
     event.stopPropagation();
     scrubOrigin = undefined;
@@ -1732,7 +1751,7 @@ function readingProgress(book, index, viewport, jump, returnToPage, updateBookma
     closePreview();
     update(currentPage, currentPages);
   }
-  preview.addEventListener("click", goToPreview);
+  preview.addEventListener("click", event => { event.stopPropagation(); goToPreview(); });
   preview.addEventListener("keydown", event => {
     if (event.key === "Enter" || event.key === " ") { event.preventDefault(); goToPreview(); }
   });
