@@ -1710,6 +1710,11 @@ function readingProgress(book, index, viewport, jump, returnToPage, updateBookma
   function update(page, pages) {
     currentPage = page;
     currentPages = pages;
+    // Back at the page where the scroll began: the return mark has nothing left to do.
+    if (!previewing && scrubOrigin && scrubOrigin.index === index && scrubOrigin.page === page) {
+      scrubOrigin = undefined;
+      showOrigin();
+    }
     if (!previewing) {
       const fraction = pages > 1 ? page / (pages - 1) : index === book.chapters.length - 1 && index > 0 ? 1 : 0;
       slider.value = String(starts[index] + fraction * span(index));
@@ -1721,7 +1726,7 @@ function readingProgress(book, index, viewport, jump, returnToPage, updateBookma
   slider.addEventListener("pointerenter", preparePagination);
   slider.addEventListener("focus", preparePagination);
   slider.addEventListener("input", () => {
-    if (!previewing) {
+    if (!previewing && !scrubOrigin) {
       scrubOrigin = {
         index, page: currentPage, number: bookPageNumber(activeLayout, index, currentPage),
         snapshot: viewport.cloneNode(true), offset: viewport.scrollLeft, value: slider.valueAsNumber,
