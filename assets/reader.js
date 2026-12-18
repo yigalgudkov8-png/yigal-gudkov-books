@@ -1220,7 +1220,7 @@ function bookSearch(toolbar, book, viewport, openResult) {
   const field = el("input", null, form);
   field.type = "search";
   field.setAttribute("aria-label", "מילה או ביטוי לחיפוש");
-  field.dir = "auto";
+  field.dir = "rtl";
   field.autocomplete = "off";
   field.maxLength = 160;
   field.autofocus = true;
