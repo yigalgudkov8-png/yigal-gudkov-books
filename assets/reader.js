@@ -77,7 +77,7 @@ const photographedSpines = [
   ["cat", 430, 155, 72, 235],
   ["wanderer", 376, 188, 54, 203],
   ["israelharapad", 532, 458, 91, 242],
-  ["mediterranean", 322, 468, 78, 232],
+  ["mediterranean", 453, 468, 78, 232],
   ["mediaandwar", 532, 738, 90, 203],
 ];
 
@@ -97,7 +97,7 @@ function shelf(books) {
       main.replaceChildren();
       catalogList(books, false);
     }, { once: true });
-    photo.src = "/catalog-photograph-3.webp";
+    photo.src = "/catalog-photograph-4.webp";
     const title = el("h1", "ספרים מאת יגאל גודקוב", display);
     title.id = "catalog-title";
     title.className = "catalog-accessible-text";
