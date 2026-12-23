@@ -77,7 +77,6 @@ const photographedSpines = [
   ["cat", 430, 155, 72, 235],
   ["wanderer", 376, 188, 54, 203],
   ["israelharapad", 532, 458, 91, 242],
-  ["portrait", 401, 437, 130, 263],
   ["mediterranean", 322, 468, 78, 232],
   ["mediaandwar", 532, 738, 90, 203],
 ];
