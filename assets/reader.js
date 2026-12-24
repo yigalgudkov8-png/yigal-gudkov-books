@@ -98,6 +98,10 @@ function shelf(books) {
       catalogList(books, false);
     }, { once: true });
     photo.src = "/catalog-photograph-4.webp";
+    // Fetch the covers ahead, so each is ready when its book leaves the shelf.
+    photo.addEventListener("load", () => {
+      for (const book of books) if (book.hasCover) new Image().src = book.cover;
+    }, { once: true });
     const title = el("h1", "ספרים מאת יגאל גודקוב", display);
     title.id = "catalog-title";
     title.className = "catalog-accessible-text";
@@ -162,7 +166,12 @@ async function animateShelfBook(anchor, book, returning = false) {
   binding.className = "shelf-book-spine";
   el("div", null, volume).className = "shelf-book-top";
   el("div", null, volume).className = "shelf-book-edge";
-  el("div", book.title, volume).className = "shelf-opening-cover";
+  const cover = el("div", book.hasCover ? null : book.title, volume);
+  cover.className = "shelf-opening-cover";
+  if (book.hasCover) {
+    card.classList.add("has-cover");
+    cover.style.backgroundImage = `url("${book.cover}")`;
+  }
 
   const bounds = card.getBoundingClientRect();
   const x = spine.left + spine.width / 2 - (bounds.left + bounds.width / 2);
