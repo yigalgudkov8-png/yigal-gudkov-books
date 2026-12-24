@@ -97,7 +97,7 @@ function shelf(books) {
       main.replaceChildren();
       catalogList(books, false);
     }, { once: true });
-    photo.src = "/catalog-photograph-4.webp";
+    photo.src = "/catalog-photograph-5.webp";
     // Fetch the covers ahead, so each is ready when its book leaves the shelf.
     photo.addEventListener("load", () => {
       for (const book of books) if (book.hasCover) new Image().src = book.cover;
